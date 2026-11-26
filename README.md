@@ -48,8 +48,9 @@ Choosing **Play** opens the mode menu:
   a record. Your best score is saved as **Best Blitz** in Statistics.
 
 ### Tetrominoes & randomizer
-All seven pieces (I, O, T, S, Z, J, L) use the Guideline color set:
-I=Cyan, O=Yellow, T=Magenta, S=Green, Z=Red, J=Blue, L=LightYellow. Pieces come
+In the default **Classic** theme all seven pieces (I, O, T, S, Z, J, L) use the
+Guideline color set: I=Cyan, O=Yellow, T=Magenta, S=Green, Z=Red, J=Blue,
+L=LightYellow (other themes recolor them; see *Themes* under UI). Pieces come
 from a standard **7-bag** randomizer — each bag is a shuffled permutation of all
 seven pieces, so no single piece can drought for too long. The next queue keeps
 at least 5 pieces ready; the HUD previews the next **4**.
@@ -197,13 +198,19 @@ Secondary keys are stored under `controls_secondary` in `settings.json`
   - Blitz: Stats shows score/level/lines; time counts down from 2:00.000, with time-left warnings at 1:00, 0:30 and 0:10
 - Last-clear banner (Single / Double / Tetris / T-Spin … / Perfect Clear) shown for ~2s
 - Optional FPS counter (toggle via `show_fps`)
+- **Themes** (Settings → Gameplay → Theme, saved as `gameplay.theme`), recoloring the menus, HUD and pieces together:
+  - *Classic* — the original look: Guideline piece colors with cyan/yellow accents
+  - *Black & White* — monochrome; pieces are told apart by shades of grey
+  - *Neon* — hot pink, violet and electric-blue synthwave colors
+  - *Retro* — four shades of green, like an old handheld LCD
+  - Black & White, Neon and Retro use 24-bit colors, so they need a true-color terminal (most modern ones are)
 - Pause and Game Over overlays rendered over the live field
 
 **Menus & navigation**
 - Main menu: Play / Settings / Statistics / Quit
 - Play → mode select: Classic / 40 Lines / Blitz
 - Settings → Controls (primary + secondary key for each of the 9 actions, captured live and saved immediately)
-- Settings → Gameplay (Starting Level 1–20, Grid Scale 1–4, Soft Drop Speed 2×–40×, Block Width Normal/Wide, Fast Movement On/Off)
+- Settings → Gameplay (Starting Level 1–20, Grid Scale 1–4, Soft Drop Speed 2×–40×, Block Width Normal/Wide, Fast Movement On/Off, Theme)
 - Pause menu: Resume / Restart / Main Menu / Quit
 - Game Over menu: Play Again / Main Menu / Quit
 - Statistics screen: lifetime games played, total lines, best score, best level, best 40 Lines time, best Blitz score, total playtime

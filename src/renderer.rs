@@ -7,7 +7,7 @@
 use std::time::Duration;
 
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
-use ratatui::style::{Color, Modifier, Style};
+use ratatui::style::{Modifier, Style};
 use ratatui::symbols::border;
 use ratatui::text::Span;
 use ratatui::widgets::{Block, BorderType, Borders, Clear, Paragraph};
@@ -20,6 +20,7 @@ use crate::menu::Menu;
 use crate::piece::{ActivePiece, Rotation, FIELD_COLS, FIELD_ROWS, HIDDEN_ROWS};
 use crate::settings::Settings;
 use crate::piece::Tetromino;
+use crate::theme::{self, palette as pal};
 use crate::ui::{paint_block, BlockStyle};
 
 pub const ROWS_VISIBLE: usize = FIELD_ROWS - HIDDEN_ROWS;
@@ -33,6 +34,7 @@ pub fn render(
     settings: &Settings,
     fps: Option<f64>,
 ) {
+    theme::set_current(settings.gameplay.theme);
     match screen {
         Screen::Splash => render_splash(frame),
         Screen::MainMenu => render_main_menu(frame, menu),
@@ -86,7 +88,7 @@ fn render_splash(frame: &mut Frame) {
     let top = center_v.saturating_sub(logo_h / 2 + 4);
     let left = area.width.saturating_sub(logo[0].chars().count() as u16) / 2;
 
-    let style = Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD);
+    let style = Style::default().fg(pal().accent).add_modifier(Modifier::BOLD);
     for (i, row) in logo.iter().enumerate() {
         frame.render_widget(
             Paragraph::new(Span::styled((*row).to_string(), style)).alignment(Alignment::Left),
@@ -94,12 +96,12 @@ fn render_splash(frame: &mut Frame) {
         );
     }
     frame.render_widget(
-        Paragraph::new(Span::styled(subtitle.to_string(), Style::default().fg(Color::DarkGray)))
+        Paragraph::new(Span::styled(subtitle.to_string(), Style::default().fg(pal().dim)))
             .alignment(Alignment::Center),
         Rect::new(0, top + logo_h + 2, area.width, 1),
     );
     frame.render_widget(
-        Paragraph::new(Span::styled(prompt.to_string(), Style::default().fg(Color::Gray)))
+        Paragraph::new(Span::styled(prompt.to_string(), Style::default().fg(pal().text)))
             .alignment(Alignment::Center),
         Rect::new(0, top + logo_h + 5, area.width, 1),
     );
@@ -123,7 +125,7 @@ fn render_main_menu(frame: &mut Frame, menu: &Menu) {
         frame.render_widget(
             Paragraph::new(Span::styled(
                 (*line).to_string(),
-                Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+                Style::default().fg(pal().accent).add_modifier(Modifier::BOLD),
             ))
             .alignment(Alignment::Center),
             Rect::new(inner.x, y, inner.width, 1),
@@ -142,9 +144,9 @@ fn render_main_menu(frame: &mut Frame, menu: &Menu) {
         let prefix = if is_sel { "> " } else { "  " };
         let text = format!("{prefix}{item}");
         let style = if is_sel {
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::Gray)
+            Style::default().fg(pal().text)
         };
         frame.render_widget(
             Paragraph::new(Span::styled(text, style)).alignment(Alignment::Center),
@@ -187,12 +189,13 @@ fn render_gameplay_settings(frame: &mut Frame, menu: &Menu, settings: &Settings)
     let block_width = if settings.gameplay.wide_blocks { "Wide" } else { "Normal" };
     let fast_movement = if settings.gameplay.fast_movement { "On" } else { "Off" };
 
-    let rows: [(&str, String); 5] = [
+    let rows: [(&str, String); 6] = [
         ("Starting Level", level.to_string()),
         ("Grid Scale", format!("{scale}x")),
         ("Soft Drop Speed", format!("{soft_drop}x")),
         ("Block Width", block_width.to_string()),
         ("Fast Movement", fast_movement.to_string()),
+        ("Theme", settings.gameplay.theme.name().to_string()),
     ];
 
     let width = area.width.min(42);
@@ -202,7 +205,7 @@ fn render_gameplay_settings(frame: &mut Frame, menu: &Menu, settings: &Settings)
     frame.render_widget(
         Paragraph::new(Span::styled(
             "Gameplay".to_string(),
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default().fg(pal().accent).add_modifier(Modifier::BOLD),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y, inner.width, 1),
@@ -217,14 +220,14 @@ fn render_gameplay_settings(frame: &mut Frame, menu: &Menu, settings: &Settings)
         }
         let is_sel = i == selected;
         let label_style = if is_sel {
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::Gray)
+            Style::default().fg(pal().text)
         };
         let value_style = if is_sel {
-            Style::default().fg(Color::White).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().value).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::DarkGray)
+            Style::default().fg(pal().dim)
         };
         let prefix = if is_sel { "> " } else { "  " };
         frame.render_widget(
@@ -241,7 +244,7 @@ fn render_gameplay_settings(frame: &mut Frame, menu: &Menu, settings: &Settings)
     frame.render_widget(
         Paragraph::new(Span::styled(
             "<↑/↓> navigate   <←/→> change   <Esc> back".to_string(),
-            Style::default().fg(Color::DarkGray),
+            Style::default().fg(pal().dim),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, footer_y, inner.width, 1),
@@ -268,7 +271,7 @@ fn render_controls(frame: &mut Frame, menu: &Menu) {
     frame.render_widget(
         Paragraph::new(Span::styled(
             "Controls".to_string(),
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default().fg(pal().accent).add_modifier(Modifier::BOLD),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y, inner.width, 1),
@@ -281,7 +284,7 @@ fn render_controls(frame: &mut Frame, menu: &Menu) {
     let col_x = [inner.x + label_w, inner.x + label_w + col_w];
     for (s, title) in ["Primary", "Secondary"].into_iter().enumerate() {
         frame.render_widget(
-            Paragraph::new(Span::styled(format!("{title} "), Style::default().fg(Color::DarkGray)))
+            Paragraph::new(Span::styled(format!("{title} "), Style::default().fg(pal().dim)))
                 .alignment(Alignment::Right),
             Rect::new(col_x[s], inner.y + 2, col_w, 1),
         );
@@ -295,9 +298,9 @@ fn render_controls(frame: &mut Frame, menu: &Menu) {
 
         let is_sel = i == selected;
         let label_style = if is_sel {
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::Gray)
+            Style::default().fg(pal().text)
         };
         frame.render_widget(
             Paragraph::new(Span::styled((*label).to_string(), label_style)).alignment(Alignment::Left),
@@ -308,15 +311,15 @@ fn render_controls(frame: &mut Frame, menu: &Menu) {
         for s in 0..2 {
             let binding = crate::input::binding_for(action, &controls[s]);
             let (text, style) = if pending == Some((i, s)) {
-                ("Press a key…".to_string(), Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD))
+                ("Press a key…".to_string(), Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD))
             } else {
                 let text = if binding.is_empty() { "—".to_string() } else { crate::input::pretty_label(binding) };
                 let style = if is_sel && s == slot {
-                    Style::default().fg(Color::Black).bg(Color::Yellow).add_modifier(Modifier::BOLD)
+                    Style::default().fg(pal().on_highlight).bg(pal().highlight).add_modifier(Modifier::BOLD)
                 } else if is_sel {
-                    Style::default().fg(Color::White)
+                    Style::default().fg(pal().value)
                 } else {
-                    Style::default().fg(Color::DarkGray)
+                    Style::default().fg(pal().dim)
                 };
                 // Pad so the highlighted cell reads as a chip rather than bare text.
                 (format!(" {text} "), style)
@@ -331,7 +334,7 @@ fn render_controls(frame: &mut Frame, menu: &Menu) {
     frame.render_widget(
         Paragraph::new(Span::styled(
             "<Enter> rebind  <←/→> key  <Del> clear  <Esc> back".to_string(),
-            Style::default().fg(Color::DarkGray),
+            Style::default().fg(pal().dim),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, footer_y, inner.width, 1),
@@ -363,7 +366,7 @@ fn render_stats(frame: &mut Frame, menu: &Menu, settings: &Settings) {
     frame.render_widget(
         Paragraph::new(Span::styled(
             "Statistics".to_string(),
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default().fg(pal().accent).add_modifier(Modifier::BOLD),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y, inner.width, 1),
@@ -373,14 +376,14 @@ fn render_stats(frame: &mut Frame, menu: &Menu, settings: &Settings) {
     let side_w = inner.width / 2;
     for (k, v) in &rows {
         frame.render_widget(
-            Paragraph::new(Span::styled((*k).to_string(), Style::default().fg(Color::Gray)))
+            Paragraph::new(Span::styled((*k).to_string(), Style::default().fg(pal().text)))
                 .alignment(Alignment::Left),
             Rect::new(inner.x, y, side_w, 1),
         );
         frame.render_widget(
             Paragraph::new(Span::styled(
                 v.clone(),
-                Style::default().fg(Color::White).add_modifier(Modifier::BOLD),
+                Style::default().fg(pal().value).add_modifier(Modifier::BOLD),
             ))
             .alignment(Alignment::Right),
             Rect::new(inner.x + side_w, y, inner.width - side_w, 1),
@@ -392,7 +395,7 @@ fn render_stats(frame: &mut Frame, menu: &Menu, settings: &Settings) {
     frame.render_widget(
         Paragraph::new(Span::styled(
             "<Esc> back".to_string(),
-            Style::default().fg(Color::DarkGray),
+            Style::default().fg(pal().dim),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, footer_y, inner.width, 1),
@@ -465,10 +468,11 @@ fn cell_dims(game: &Game, area: Rect) -> (u16, u16) {
 fn render_playfield(frame: &mut Frame, game: &Game, area: Rect, cell_w: u16, cell_h: u16) {
     let block = Block::default()
         .borders(Borders::ALL)
+        .border_style(Style::default().fg(pal().border))
         .border_set(FLUSH_BORDER)
         .title(Span::styled(
             " tetriCLI ".to_string(),
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default().fg(pal().accent).add_modifier(Modifier::BOLD),
         ));
     frame.render_widget(block.clone(), area);
     let inner = block.inner(area);
@@ -519,7 +523,7 @@ fn render_playfield(frame: &mut Frame, game: &Game, area: Rect, cell_w: u16, cel
 
     // Blitz time-left warning, on a cleared row a third of the way down.
     if let Some(text) = game.blitz_warning() {
-        let color = if game.blitz_remaining() <= Duration::from_secs(10) { Color::Red } else { Color::Yellow };
+        let color = if game.blitz_remaining() <= Duration::from_secs(10) { pal().danger } else { pal().warn };
         let row = Rect::new(inner.x, inner.y + inner.height / 3, inner.width, 1).intersection(inner);
         frame.render_widget(Clear, row);
         frame.render_widget(
@@ -560,7 +564,8 @@ fn render_hud_left(frame: &mut Frame, game: &Game, area: Rect) {
     // Hold.
     let hold_block = Block::default()
         .borders(Borders::ALL)
-        .title(Span::styled(" Hold ", Style::default().fg(Color::Cyan)));
+        .border_style(Style::default().fg(pal().border))
+        .title(Span::styled(" Hold ", Style::default().fg(pal().accent)));
     frame.render_widget(hold_block.clone(), chunks[0]);
     if let Some(kind) = game.hold {
         preview_minipiece(frame, hold_block.inner(chunks[0]), kind, game.hold_used);
@@ -569,7 +574,8 @@ fn render_hud_left(frame: &mut Frame, game: &Game, area: Rect) {
     // Stats panel.
     let stats_block = Block::default()
         .borders(Borders::ALL)
-        .title(Span::styled(" Stats ", Style::default().fg(Color::Cyan)));
+        .border_style(Style::default().fg(pal().border))
+        .title(Span::styled(" Stats ", Style::default().fg(pal().accent)));
     frame.render_widget(stats_block.clone(), chunks[1]);
     let inner = stats_block.inner(chunks[1]);
     let rows = match game.mode {
@@ -592,13 +598,13 @@ fn render_hud_left(frame: &mut Frame, game: &Game, area: Rect) {
     let side_w = inner.width / 2;
     for (k, v) in &rows {
         frame.render_widget(
-            Paragraph::new(Span::styled((*k).to_string(), Style::default().fg(Color::Gray))),
+            Paragraph::new(Span::styled((*k).to_string(), Style::default().fg(pal().text))),
             Rect::new(inner.x, y, side_w, 1),
         );
         frame.render_widget(
             Paragraph::new(Span::styled(
                 v.clone(),
-                Style::default().fg(Color::White).add_modifier(Modifier::BOLD),
+                Style::default().fg(pal().value).add_modifier(Modifier::BOLD),
             ))
             .alignment(Alignment::Right),
             Rect::new(inner.x + side_w, y, inner.width - side_w, 1),
@@ -609,7 +615,8 @@ fn render_hud_left(frame: &mut Frame, game: &Game, area: Rect) {
     // Info (combo/b2b/time).
     let info_block = Block::default()
         .borders(Borders::ALL)
-        .title(Span::styled(" Info ", Style::default().fg(Color::Cyan)));
+        .border_style(Style::default().fg(pal().border))
+        .title(Span::styled(" Info ", Style::default().fg(pal().accent)));
     frame.render_widget(info_block.clone(), chunks[2]);
     let inner = info_block.inner(chunks[2]);
     let combo = game.combo.map(|c| c.max(1)).unwrap_or(0);
@@ -627,13 +634,13 @@ fn render_hud_left(frame: &mut Frame, game: &Game, area: Rect) {
     let side_w = inner.width / 2;
     for (k, v) in &rows {
         frame.render_widget(
-            Paragraph::new(Span::styled((*k).to_string(), Style::default().fg(Color::Gray))),
+            Paragraph::new(Span::styled((*k).to_string(), Style::default().fg(pal().text))),
             Rect::new(inner.x, y, side_w, 1),
         );
         frame.render_widget(
             Paragraph::new(Span::styled(
                 v.clone(),
-                Style::default().fg(Color::White).add_modifier(Modifier::BOLD),
+                Style::default().fg(pal().value).add_modifier(Modifier::BOLD),
             ))
             .alignment(Alignment::Right),
             Rect::new(inner.x + side_w, y, inner.width - side_w, 1),
@@ -650,7 +657,8 @@ fn render_hud_right(frame: &mut Frame, game: &Game, area: Rect) {
     let next_area = Rect::new(area.x, area.y, area.width, next_h);
     let next_block = Block::default()
         .borders(Borders::ALL)
-        .title(Span::styled(" Next ", Style::default().fg(Color::Cyan)));
+        .border_style(Style::default().fg(pal().border))
+        .title(Span::styled(" Next ", Style::default().fg(pal().accent)));
     frame.render_widget(next_block.clone(), next_area);
     let next_inner = next_block.inner(next_area);
     for (i, kind) in game.queue.iter().take(NEXT_COUNT as usize).enumerate() {
@@ -665,11 +673,11 @@ fn render_hud_right(frame: &mut Frame, game: &Game, area: Rect) {
     // Last-clear banner.
     if let Some(text) = &game.events.last_clear_text {
         let style = if matches!(game.events.last_special, SpecialKind::PerfectClear) {
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().perfect).add_modifier(Modifier::BOLD)
         } else if game.events.last_special.is_tspin() {
-            Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().tspin).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().warn).add_modifier(Modifier::BOLD)
         };
         frame.render_widget(
             Paragraph::new(Span::styled(text.clone(), style)).alignment(Alignment::Center),
@@ -752,7 +760,7 @@ fn render_simple_menu(frame: &mut Frame, area: Rect, title: &str, items: &[&str]
     frame.render_widget(
         Paragraph::new(Span::styled(
             title.to_string(),
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default().fg(pal().accent).add_modifier(Modifier::BOLD),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y, inner.width, 1),
@@ -764,9 +772,9 @@ fn render_simple_menu(frame: &mut Frame, area: Rect, title: &str, items: &[&str]
         let prefix = if is_sel { "> " } else { "  " };
         let text = format!("{prefix}{item}");
         let style = if is_sel {
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::Gray)
+            Style::default().fg(pal().text)
         };
         frame.render_widget(
             Paragraph::new(Span::styled(text, style)).alignment(Alignment::Center),
@@ -779,7 +787,7 @@ fn render_simple_menu(frame: &mut Frame, area: Rect, title: &str, items: &[&str]
     frame.render_widget(
         Paragraph::new(Span::styled(
             "<↑/↓> navigate   <Enter> select   <Esc> back".to_string(),
-            Style::default().fg(Color::DarkGray),
+            Style::default().fg(pal().dim),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, footer_y, inner.width, 1),
@@ -792,7 +800,7 @@ fn render_simple_menu_with_title(frame: &mut Frame, area: Rect, title: &str, ite
     frame.render_widget(
         Paragraph::new(Span::styled(
             title.to_string(),
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD),
+            Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD),
         ))
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y, inner.width, 1),
@@ -804,9 +812,9 @@ fn render_simple_menu_with_title(frame: &mut Frame, area: Rect, title: &str, ite
         let prefix = if is_sel { "> " } else { "  " };
         let text = format!("{prefix}{item}");
         let style = if is_sel {
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+            Style::default().fg(pal().highlight).add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(Color::Gray)
+            Style::default().fg(pal().text)
         };
         frame.render_widget(
             Paragraph::new(Span::styled(text, style)).alignment(Alignment::Center),
@@ -822,7 +830,7 @@ fn render_simple_menu_with_title(frame: &mut Frame, area: Rect, title: &str, ite
 
 fn render_fps(frame: &mut Frame, fps: f64) {
     frame.render_widget(
-        Paragraph::new(Span::styled(format!("{fps:.0} FPS"), Style::default().fg(Color::DarkGray)))
+        Paragraph::new(Span::styled(format!("{fps:.0} FPS"), Style::default().fg(pal().dim)))
             .alignment(Alignment::Right),
         Rect::new(0, 0, frame.size().width, 1),
     );
@@ -843,7 +851,7 @@ fn block_centered(frame: &mut Frame, area: Rect, w: u16, h: u16) -> Rect {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(Color::Cyan));
+        .border_style(Style::default().fg(pal().accent));
     frame.render_widget(block.clone(), rect);
     block.inner(rect)
 }

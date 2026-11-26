@@ -13,6 +13,7 @@ mod piece;
 mod renderer;
 mod save;
 mod settings;
+mod theme;
 mod ui;
 
 use std::io;

@@ -1,22 +1,10 @@
 //! Color mapping and block painting shared by the playfield and HUD previews.
 
 use ratatui::buffer::{Buffer, Cell};
-use ratatui::style::{Color, Modifier, Style};
+use ratatui::style::{Modifier, Style};
 
 use crate::piece::Tetromino;
-
-/// Canonical Guideline color for a tetromino.
-pub fn tetromino_color(kind: Tetromino) -> Color {
-    match kind {
-        Tetromino::I => Color::Cyan,
-        Tetromino::O => Color::Yellow,
-        Tetromino::T => Color::Magenta,
-        Tetromino::S => Color::Green,
-        Tetromino::Z => Color::Red,
-        Tetromino::J => Color::Blue,
-        Tetromino::L => Color::LightYellow,
-    }
-}
+use crate::theme::palette;
 
 const BLOCK: char = '█';
 const GHOST: char = '▒';
@@ -39,10 +27,11 @@ fn cell_at(buf: &mut Buffer, x: u16, y: u16) -> Option<&mut Cell> {
 /// Paint one solid `w`x`h` block at `(x, y)`. Terminal cells are about twice
 /// as tall as wide, so callers use `w = 2 * h` for classic square blocks.
 pub fn paint_block(buf: &mut Buffer, x: u16, y: u16, w: u16, h: u16, kind: Tetromino, style: BlockStyle) {
+    let p = palette();
     let (ch, st) = match style {
-        BlockStyle::Solid => (BLOCK, Style::default().fg(tetromino_color(kind)).add_modifier(Modifier::BOLD)),
-        BlockStyle::Ghost => (GHOST, Style::default().fg(Color::DarkGray)),
-        BlockStyle::Disabled => (BLOCK, Style::default().fg(Color::DarkGray)),
+        BlockStyle::Solid => (BLOCK, Style::default().fg(p.piece(kind)).add_modifier(Modifier::BOLD)),
+        BlockStyle::Ghost => (GHOST, Style::default().fg(p.ghost)),
+        BlockStyle::Disabled => (BLOCK, Style::default().fg(p.disabled)),
     };
     for row in 0..h {
         for col in 0..w {

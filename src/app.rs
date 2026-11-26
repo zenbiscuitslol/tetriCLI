@@ -398,8 +398,8 @@ impl App {
         save::save(&self.settings).ok();
     }
 
-    /// Gameplay settings submenu: three cyclable options (Starting Level, Grid
-    /// Scale and Soft Drop Speed). Up/Down selects an option; Left/Right or Enter cycles its
+    /// Gameplay settings submenu: cyclable options (Starting Level, Grid
+    /// Scale, Soft Drop Speed, Block Width, Fast Movement, Theme). Up/Down selects an option; Left/Right or Enter cycles its
     /// value; Esc returns to the Settings menu.
     fn handle_gameplay_settings_menu(&mut self, ev: KeyEvent) -> bool {
         self.navigate_menu(ev);
@@ -448,6 +448,7 @@ impl App {
             }
             3 => self.settings.gameplay.wide_blocks = !self.settings.gameplay.wide_blocks,
             4 => self.settings.gameplay.fast_movement = !self.settings.gameplay.fast_movement,
+            5 => self.settings.gameplay.theme = self.settings.gameplay.theme.cycle(up),
             _ => {}
         }
         save::save(&self.settings).ok();

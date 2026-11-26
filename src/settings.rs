@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::theme::Theme;
+
 /// Persistent high-level game configuration. Loaded from / saved to
 /// `config/settings.json`.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -55,6 +57,9 @@ pub struct Gameplay {
     /// first and then speeding up.
     #[serde(default = "default_fast_movement")]
     pub fast_movement: bool,
+    /// Color theme for the whole UI.
+    #[serde(default)]
+    pub theme: Theme,
 }
 
 fn default_controls_secondary() -> Controls {
@@ -112,6 +117,7 @@ impl Default for Settings {
                 grid_scale: 1,
                 wide_blocks: false,
                 fast_movement: true,
+                theme: Theme::default(),
             },
             stats: Stats {
                 games_played: 0,
